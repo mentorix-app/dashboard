@@ -7,6 +7,7 @@ import { useTranslations } from '@/i18n';
 import { cn } from '@/src/shared/lib/styles';
 import { Typography } from '@/src/shared/ui';
 
+import { DAY_KIND_LABEL_KEY } from '../../../../../ProgramStructure.constants';
 import type { CopyTargetDay } from '../CopyBlockDialog.types';
 
 type CopyDayOptionsProps = {
@@ -18,7 +19,8 @@ type CopyDayOptionsProps = {
 
 /**
  * Day picker as a grid of radio cards. Native radios keep arrow-key navigation
- * and screen-reader semantics; the card shows the day and what it holds.
+ * and screen-reader semantics; the card shows the day and what it holds: a rest
+ * day (no exercises, 📝 when it has a note) or its block count.
  */
 export const CopyDayOptions = ({ days, selectedDayId, disabled, onSelect }: CopyDayOptionsProps) => {
   const t = useTranslations('ProgramWizard');
@@ -26,7 +28,8 @@ export const CopyDayOptions = ({ days, selectedDayId, disabled, onSelect }: Copy
 
   const caption = (day: CopyTargetDay) => {
     if (day.isSource) return t('structure.blocks.copyDialog.currentDay');
-    if (day.blockCount === 0) return t('structure.blocks.copyDialog.restDay');
+    const restKey = DAY_KIND_LABEL_KEY[day.kind];
+    if (restKey) return t(restKey);
     return t('structure.blocks.copyDialog.blockCount', { count: day.blockCount });
   };
 

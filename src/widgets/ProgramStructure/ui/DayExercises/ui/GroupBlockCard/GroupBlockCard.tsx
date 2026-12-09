@@ -8,10 +8,10 @@ import { BlockTypeBadge } from '@/src/entities/program';
 import { Button, Checkbox, SortableItem, Typography } from '@/src/shared/ui';
 
 import { BLOCK_DND_PREFIX, getBlockTypeLabelKey } from '../../lib';
+import { BlockActions } from '../BlockActions';
 import { BlockEditDialog } from '../BlockEditDialog';
 import { BlockSettingsSummary } from '../BlockSettingsSummary';
 import { BlockVisibilityIndicator } from '../BlockVisibilityIndicator';
-import { GroupBlockActions } from '../GroupBlockActions';
 import { GroupBlockExercises } from '../GroupBlockExercises';
 import { RowDragHandle } from '../RowDragHandle';
 import { useGroupBlockCardConfig } from './GroupBlockCard.conf';
@@ -66,7 +66,8 @@ export const GroupBlockCard = (props: GroupBlockCardProps) => {
           />
           {canEdit ? (
             <div className="flex w-9 justify-start">
-              <GroupBlockActions
+              <BlockActions
+                kind="group"
                 dayMoveTargets={dayMoveTargets}
                 onEdit={card.onOpenEdit}
                 onCopy={() => onCopyBlock(block.id)}

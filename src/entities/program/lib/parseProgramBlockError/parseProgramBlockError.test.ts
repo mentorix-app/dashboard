@@ -12,6 +12,11 @@ describe('parseProgramBlockError', () => {
   it.each([
     ['day would have no shared block: day-1', 'noSharedBlock'],
     ['week 2 day 3 has no shared block', 'noSharedBlock'],
+    ['validation failed: week 2 must have at least one day with exercises', 'weekWithoutTrainingDay'],
+    ['validation failed: note instruction must not be empty', 'invalidNote'],
+    ['validation failed: note instruction contains control characters', 'invalidNote'],
+    ['validation failed: note instruction exceeds 1000 characters', 'invalidNote'],
+    ['validation failed: instruction is required for note block', 'invalidNote'],
     ['client is not assigned to this program: client-1', 'clientNotAssigned'],
     ['client_user_ids is required', 'clientListRequired'],
     ['blocks to merge must have the same client list', 'visibilityMismatch'],

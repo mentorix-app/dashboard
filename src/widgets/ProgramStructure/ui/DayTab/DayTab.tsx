@@ -10,6 +10,7 @@ import type { DayTabProps } from './DayTab.types';
 export const DayTab = ({
   id,
   label,
+  caption,
   selectLabel,
   deleteLabel,
   reorderLabel,
@@ -44,6 +45,7 @@ export const DayTab = ({
     >
       <Typography variant="p-sm" className="font-medium whitespace-nowrap">
         {label}
+        {caption ? <span className="text-muted-foreground font-normal"> · {caption}</span> : null}
       </Typography>
     </button>
 

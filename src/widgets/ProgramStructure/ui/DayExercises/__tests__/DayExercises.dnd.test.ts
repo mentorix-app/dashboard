@@ -9,6 +9,7 @@ import {
 import { EMPTY_BLOCK_SETTINGS } from '@/src/entities/program/model/blockSettings';
 
 import { useDayDnd } from '../hooks';
+import { buildGroupLanes, groupTargetId, isGroupBlock, resolveDragEnd } from '../lib';
 
 const buildExercise = (id: string, sortOrder: number): ProgramDayExercise => ({
   id,
@@ -163,5 +164,35 @@ describe('useDayDnd handleDragEnd', () => {
     expect(onExtractExercise).toHaveBeenCalledWith('blk-b', 'exb1', 0);
     expect(onMoveExerciseToBlock).not.toHaveBeenCalled();
     expect(onReorderBlockExercises).not.toHaveBeenCalled();
+  });
+});
+
+describe('drag-and-drop with a note', () => {
+  // blk-a: single (exa1) · note · blk-b: group (exb1, exb2, exb3) · blk-c: group (exc1)
+  const [single, group, superset] = buildBlocks();
+  const note = buildBlock('note', ProgramBlockType.Note, 2, []);
+  const blocks = [single, note, group, superset].filter((block): block is ProgramDayBlock => Boolean(block));
+
+  it('never treats a note as a group: it has no exercise lane', () => {
+    expect(isGroupBlock(note)).toBe(false);
+    expect(buildGroupLanes(blocks)).toEqual({ 'blk-b': ['exb1', 'exb2', 'exb3'], 'blk-c': ['exc1'] });
+    expect(groupTargetId(blocks, 'C:note')).toBeNull();
+  });
+
+  it('reorders the note among the day blocks', () => {
+    expect(resolveDragEnd(blocks, 'B:note', 'B:blk-c')).toEqual({
+      type: 'reorderBlocks',
+      blockIds: ['blk-a', 'blk-b', 'blk-c', 'note'],
+    });
+  });
+
+  it('drops neither a grouped exercise nor a single into a note', () => {
+    expect(resolveDragEnd(blocks, 'E:exb1', 'C:note')).toEqual({ type: 'none' });
+    expect(resolveDragEnd(blocks, 'B:blk-a', 'C:note')).toEqual({ type: 'none' });
+  });
+
+  it('keeps a dragged note out of a group', () => {
+    expect(resolveDragEnd(blocks, 'B:note', 'E:exb1')).toEqual({ type: 'none' });
+    expect(resolveDragEnd(blocks, 'B:note', 'C:blk-b')).toEqual({ type: 'none' });
   });
 });

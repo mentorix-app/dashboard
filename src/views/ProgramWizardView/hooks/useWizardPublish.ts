@@ -6,6 +6,7 @@ import { parseProgramBlockError, usePublishProgram } from '@/src/entities/progra
 import { useToast } from '@/src/shared/hooks';
 
 import type { ProgramRequiredField, ProgramWizardStep, StructureErrorKey } from '../ProgramWizardView.types';
+import { getPublishStructureError } from '../ProgramWizardView.utils';
 
 /**
  * Owns the publish flow: routes back to step 1 with the validation flag when
@@ -56,10 +57,11 @@ export const useWizardPublish = (
         router.push('/programs', { locale });
       },
       onError: (error) => {
-        if (parseProgramBlockError(error) === 'noSharedBlock') {
+        const structureError = getPublishStructureError(parseProgramBlockError(error));
+        if (structureError) {
           setPublishAttempted(true);
           goToStep('structure');
-          showErrorToast(t('structureErrors.dayWithoutSharedBlock'));
+          showErrorToast(t(`structureErrors.${structureError}`));
           return;
         }
         showErrorToast(t('toast.publishError'));

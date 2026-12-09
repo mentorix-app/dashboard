@@ -20,6 +20,9 @@ export {
   ProgramBlockType,
   SECTION_BLOCK_TYPES,
 } from './model/structure';
+export { NOTE_MAX_LENGTH, countNoteCharacters, isNoteBlock } from './model/note';
+export type { ProgramDayKind } from './model/trainingDay';
+export { getDayKind } from './model/trainingDay';
 export type { BlockTypeRule } from './model/blockSettings';
 export {
   BLOCK_SETTING_FIELDS,
@@ -115,6 +118,7 @@ export {
 } from './api/useProgramExercises';
 export type {
   CopyProgramDayBlockVariables,
+  CreateProgramNoteVariables,
   DeleteProgramDayBlockVariables,
   ExtractProgramBlockExerciseVariables,
   MergeProgramDayBlocksVariables,
@@ -128,6 +132,7 @@ export type {
 } from './model/programBlocks';
 export {
   useCopyProgramDayBlock,
+  useCreateProgramNote,
   useDeleteProgramDayBlock,
   useMergeProgramDayBlocks,
   usePatchProgramDayBlock,

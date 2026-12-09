@@ -13,6 +13,8 @@ export enum ProgramBlockType {
   Conditioning = 'conditioning',
   Gymnastics = 'gymnastics',
   Weightlifting = 'weightlifting',
+  /** Trainer's free-text note: no exercises, no format settings; never a group. */
+  Note = 'note',
 }
 
 /** Workout formats: timed or structured groups whose exercises carry no sets. */
@@ -34,7 +36,7 @@ export const SECTION_BLOCK_TYPES = [
   ProgramBlockType.Weightlifting,
 ] as const;
 
-/** Group block types (every type except `single`); used by merge/patch flows. */
+/** Group block types (every type except `single` and `note`); used by merge/patch flows. */
 export const GROUP_BLOCK_TYPES = [...FORMAT_BLOCK_TYPES, ...SECTION_BLOCK_TYPES] as const;
 
 export type ProgramBlockGroupType = (typeof GROUP_BLOCK_TYPES)[number];
@@ -75,8 +77,9 @@ export type ProgramDayExercise = {
 
 /**
  * A work block on a program day. A `single` block always holds exactly one
- * exercise; group blocks (emom, amrap, superset, …) hold one or more. Every
- * block carries all format settings; only the ones its type takes are set.
+ * exercise; group blocks (emom, amrap, superset, …) hold one or more; a `note`
+ * holds none and keeps its text in `instruction`. Every block carries all
+ * format settings; only the ones its type takes are set.
  */
 export type ProgramDayBlock = ProgramBlockSettings & {
   id: string;

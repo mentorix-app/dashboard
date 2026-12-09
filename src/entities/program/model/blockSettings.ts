@@ -35,6 +35,7 @@ export const BLOCK_TYPE_RULES: Record<ProgramBlockType, BlockTypeRule> = {
   [ProgramBlockType.Conditioning]: PLAIN_RULE,
   [ProgramBlockType.Gymnastics]: PLAIN_RULE,
   [ProgramBlockType.Weightlifting]: PLAIN_RULE,
+  [ProgramBlockType.Note]: { hasSets: false, fields: [], required: [] },
 };
 
 export const BLOCK_SETTING_FIELDS: readonly ProgramBlockSettingField[] = [

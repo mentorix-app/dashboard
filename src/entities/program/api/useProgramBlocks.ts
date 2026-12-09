@@ -3,9 +3,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { http, type HttpError } from '@/src/shared/api';
 import { writeProgramDetail } from '../lib';
+import { ProgramBlockType } from '../model/structure';
 import type {
   CopyProgramDayBlockResponse,
   CopyProgramDayBlockVariables,
+  CreateProgramNoteResponse,
+  CreateProgramNoteVariables,
   DeleteProgramDayBlockResponse,
   DeleteProgramDayBlockVariables,
   MergeProgramDayBlocksResponse,
@@ -36,7 +39,8 @@ export const usePatchProgramDayBlock = () => {
   const queryClient = useQueryClient();
 
   // PATCH .../blocks/{blockId} changes a group block's type, instruction and/or
-  // format settings (omitted keys keep their value, null clears).
+  // format settings (omitted keys keep their value, null clears). A note takes
+  // only `instruction`: its text.
   return useMutation<PatchProgramDayBlockResponse, HttpError, PatchProgramDayBlockVariables>({
     mutationFn: ({ programId, weekId, blockId, ...body }) =>
       http
@@ -76,8 +80,8 @@ export const useUngroupProgramDayBlock = () => {
 export const useDeleteProgramDayBlock = () => {
   const queryClient = useQueryClient();
 
-  // DELETE .../blocks/{blockId} removes a group block (single blocks are removed
-  // via their last exercise instead).
+  // DELETE .../blocks/{blockId} removes a group block or a note (single blocks
+  // are removed via their last exercise instead).
   return useMutation<DeleteProgramDayBlockResponse, HttpError, DeleteProgramDayBlockVariables>({
     mutationFn: ({ programId, weekId, blockId }) =>
       http
@@ -96,6 +100,22 @@ export const useCopyProgramDayBlock = () => {
     mutationFn: ({ programId, weekId, blockId, targetDayId }) =>
       http
         .post<CopyProgramDayBlockResponse>(`${blockPath(programId, weekId, blockId)}/copy`, { targetDayId })
+        .then((response) => response.data),
+    onSuccess: (program) => writeProgramDetail(queryClient, program),
+  });
+};
+
+export const useCreateProgramNote = () => {
+  const queryClient = useQueryClient();
+
+  // POST .../days/{dayId}/blocks with `note` appends a free-text block; a note never carries `exercise`.
+  return useMutation<CreateProgramNoteResponse, HttpError, CreateProgramNoteVariables>({
+    mutationFn: ({ programId, weekId, dayId, text }) =>
+      http
+        .post<CreateProgramNoteResponse>(dayBlocksPath(programId, weekId, dayId), {
+          blockType: ProgramBlockType.Note,
+          instruction: text,
+        })
         .then((response) => response.data),
     onSuccess: (program) => writeProgramDetail(queryClient, program),
   });

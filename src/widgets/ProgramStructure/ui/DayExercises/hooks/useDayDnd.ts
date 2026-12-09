@@ -24,7 +24,7 @@ import {
   findBlock,
   groupInsertIndex,
   groupTargetId,
-  isGroupBlock,
+  isSingleBlock,
   resolveDragEnd,
   type GroupLanes,
 } from '../lib';
@@ -39,11 +39,11 @@ type UseDayDndParams = {
 
 /**
  * Drag-and-drop orchestration for one day. A single DndContext spans two planes:
- * blocks (reordered among themselves, and a single dropped into a group) and
- * grouped exercises (reordered within a group, moved to another, or extracted
- * back onto the block plane). Local lane state drives only the cross-group gap
- * preview; the drop is resolved from the server tree and the mutation response
- * re-renders the final order.
+ * blocks and notes (reordered among themselves, and a single dropped into a
+ * group) and grouped exercises (reordered within a group, moved to another, or
+ * extracted back onto the block plane). Local lane state drives only the
+ * cross-group gap preview; the drop is resolved from the server tree and the
+ * mutation response re-renders the final order.
  */
 export const useDayDnd = ({
   blocks,
@@ -84,7 +84,8 @@ export const useDayDnd = ({
       return;
     }
     const block = id.startsWith(BLOCK_DND_PREFIX) ? findBlock(blocks, id.slice(2)) : undefined;
-    const exercise = block && !isGroupBlock(block) ? block.exercises[0] : undefined;
+    // Only a single carries an exercise it can hand to a group; a dragged note or group just reorders.
+    const exercise = block && isSingleBlock(block) ? block.exercises[0] : undefined;
     if (exercise) setSingleImportExerciseId(exercise.id);
   };
 

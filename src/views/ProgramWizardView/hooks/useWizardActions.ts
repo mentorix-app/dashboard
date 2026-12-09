@@ -17,6 +17,8 @@ import { useCapabilities, useCurrentUser } from '@/src/entities/user';
 import { useToast } from '@/src/shared/hooks';
 import { confirm } from '@/src/shared/ui';
 
+import { getPublishStructureError } from '../ProgramWizardView.utils';
+
 /**
  * Owns the published/archived lifecycle actions shown in the wizard header:
  * archive, publish-update (new version), sync assignments to latest,
@@ -102,10 +104,9 @@ export const useWizardActions = (programId: string) => {
               resolve();
             },
             onError: (error) => {
+              const structureError = getPublishStructureError(parseProgramBlockError(error));
               showErrorToast(
-                parseProgramBlockError(error) === 'noSharedBlock'
-                  ? t('structureErrors.dayWithoutSharedBlock')
-                  : t('actions.toast.republishError'),
+                structureError ? t(`structureErrors.${structureError}`) : t('actions.toast.republishError'),
                 { description: error.message }
               );
               reject(error);
@@ -129,10 +130,9 @@ export const useWizardActions = (programId: string) => {
               resolve();
             },
             onError: (error) => {
+              const structureError = getPublishStructureError(parseProgramBlockError(error));
               showErrorToast(
-                parseProgramBlockError(error) === 'noSharedBlock'
-                  ? t('structureErrors.dayWithoutSharedBlock')
-                  : t('actions.toast.publishUpdateError'),
+                structureError ? t(`structureErrors.${structureError}`) : t('actions.toast.publishUpdateError'),
                 { description: error.message }
               );
               reject(error);

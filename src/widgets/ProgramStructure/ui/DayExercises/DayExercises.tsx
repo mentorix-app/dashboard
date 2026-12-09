@@ -15,12 +15,14 @@ import type { DayExercisesProps } from './DayExercises.types';
 import { CopyBlockDialog } from './ui/CopyBlockDialog';
 import { DayBlock } from './ui/DayBlock';
 import { MergeBar } from './ui/MergeBar';
+import { NoteDialog } from './ui/NoteDialog';
 
 export const DayExercises = (props: DayExercisesProps) => {
   const {
     t,
     blocks,
     canEdit,
+    showRestDayHint,
     getExerciseLabel,
     selectedBlockIds,
     dayMoveTargets,
@@ -49,6 +51,13 @@ export const DayExercises = (props: DayExercisesProps) => {
     onMoveBlockToDay,
     onReorderBlocks,
     onReorderBlockExercises,
+    onDeleteNote,
+    onMoveNoteToDay,
+    note,
+    isNoteDialogOpen,
+    onAddNote,
+    onEditNote,
+    onNoteDialogOpenChange,
     copyBlock,
     isCopyOpen,
     onOpenCopy,
@@ -68,15 +77,25 @@ export const DayExercises = (props: DayExercisesProps) => {
   return (
     <div className="@container flex min-h-48 flex-1 flex-col gap-3 p-3">
       {canEdit ? (
-        <div className="flex items-center justify-end">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Button type="button" variant="outline" size="sm" onClick={onOpenPicker}>
             <Plus className="size-4" />
             {t('structure.exercises.addExercise')}
+          </Button>
+          <Button type="button" variant="secondary" size="sm" onClick={onAddNote}>
+            <Plus className="size-4" />
+            {t('structure.notes.add')}
           </Button>
         </div>
       ) : null}
 
       {showMergeBar ? <MergeBar count={selectionCount} onMerge={onMerge} onClear={onClearSelection} /> : null}
+
+      {showRestDayHint ? (
+        <Typography variant="p-xs" className="text-muted-foreground">
+          {t('structure.notes.restDayHint')}
+        </Typography>
+      ) : null}
 
       {blocks.length === 0 ? (
         <div className="flex flex-1 items-center justify-center p-6">
@@ -120,6 +139,9 @@ export const DayExercises = (props: DayExercisesProps) => {
                         onDeleteBlock={onDeleteBlock}
                         onMoveBlockToDay={onMoveBlockToDay}
                         onCopyBlock={onOpenCopy}
+                        onEditNote={onEditNote}
+                        onDeleteNote={onDeleteNote}
+                        onMoveNoteToDay={onMoveNoteToDay}
                         isLastSharedBlock={lastSharedBlockId === block.id}
                         visibilityOpen={visibilityBlockId === block.id}
                         onOpenVisibility={() => onOpenVisibility(block.id)}
@@ -145,6 +167,14 @@ export const DayExercises = (props: DayExercisesProps) => {
       )}
 
       <ExercisePicker open={isPickerOpen} onOpenChange={onPickerOpenChange} onConfirm={onConfirmAddSingles} />
+      <NoteDialog
+        programId={props.programId}
+        weekId={props.weekId}
+        dayId={props.day.id}
+        note={note}
+        open={isNoteDialogOpen}
+        onOpenChange={onNoteDialogOpenChange}
+      />
       <CopyBlockDialog
         programId={props.programId}
         sourceWeekId={props.weekId}

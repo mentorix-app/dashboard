@@ -9,10 +9,10 @@ export type MergeProgramDayBlocksVariables = {
 };
 
 /**
- * Change a group block's type, instruction and/or format settings. `single`
- * cannot be set here. For each setting an omitted key keeps the stored value,
- * `null` clears it and a number sets it; a number for a setting the resulting
- * type does not take is rejected.
+ * Change a group block's type, instruction and/or format settings, or a note's
+ * text (`instruction` only). `single` cannot be set here. For each setting an
+ * omitted key keeps the stored value, `null` clears it and a number sets it; a
+ * number for a setting the resulting type does not take is rejected.
  */
 export type PatchProgramDayBlockVariables = {
   programId: string;
@@ -95,6 +95,14 @@ export type CopyProgramDayBlockVariables = {
   targetDayId: string;
 };
 
+/** Add a trainer's note to the end of a day; `text` is trimmed, 1 to 1000 characters. */
+export type CreateProgramNoteVariables = {
+  programId: string;
+  weekId: string;
+  dayId: string;
+  text: string;
+};
+
 export type MergeProgramDayBlocksResponse = ProgramDetail;
 export type PatchProgramDayBlockResponse = ProgramDetail;
 export type SetProgramDayBlockClientsResponse = ProgramDetail;
@@ -106,3 +114,4 @@ export type MoveProgramDayBlockResponse = ProgramDetail;
 export type ExtractProgramBlockExerciseResponse = ProgramDetail;
 export type MoveProgramExerciseToBlockResponse = ProgramDetail;
 export type CopyProgramDayBlockResponse = ProgramDetail;
+export type CreateProgramNoteResponse = ProgramDetail;

@@ -34,7 +34,7 @@ export const BlockVisibilityDialog: React.FC<BlockVisibilityDialogProps> = (prop
         }}
       >
         <DialogHeader>
-          <DialogTitle>{config.t('structure.blocks.editDialog.title')}</DialogTitle>
+          <DialogTitle>{props.title ?? config.t('structure.blocks.editDialog.title')}</DialogTitle>
           <DialogDescription>{config.t('structure.blocks.visibility.dialogDescription')}</DialogDescription>
         </DialogHeader>
 

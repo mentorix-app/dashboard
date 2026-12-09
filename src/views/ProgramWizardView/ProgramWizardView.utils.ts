@@ -1,4 +1,6 @@
-import type { ProgramDay, ProgramWeek } from '@/src/entities/program';
+import type { ProgramBlockErrorKey } from '@/src/entities/program';
+import type { ProgramWeek } from '@/src/entities/program/model/structure';
+import { hasSharedExerciseBlock, isTrainingDay } from '@/src/entities/program/model/trainingDay';
 
 import { PROGRAM_REQUIRED_FIELDS } from './ProgramWizardView.constants';
 import type { ProgramRequiredField, ProgramWizardStep, StructureErrorKey } from './ProgramWizardView.types';
@@ -23,16 +25,13 @@ export const getMissingRequiredFields = (source?: ProgramRequiredSource): Progra
   return PROGRAM_REQUIRED_FIELDS.filter((field) => !isFieldFilled(source[field]));
 };
 
-/** A day counts as complete once it holds at least one exercise. */
-const isDayFilled = (day: ProgramDay): boolean => day.blocks.some((block) => block.exercises.length > 0);
-
 /**
  * Counts the structure progress units: one per day across every week, with a
- * day considered filled once it has at least one exercise.
+ * day considered filled once it is a training day (holds an exercise).
  */
 export const getStructureUnits = (weeks?: ProgramWeek[]): { total: number; filled: number } => {
   const days = (weeks ?? []).flatMap((week) => week.days);
-  return { total: days.length, filled: days.filter(isDayFilled).length };
+  return { total: days.length, filled: days.filter(isTrainingDay).length };
 };
 
 /**
@@ -53,21 +52,29 @@ export const getCompletionPercent = (source?: ProgramRequiredSource, weeks?: Pro
 
 /**
  * Validates the structure against the backend publish rules: every week needs at
- * least one day with exercises. Returns the distinct rule keys that are
- * currently violated.
+ * least one training day, and every training day needs a shared block with
+ * exercises (a shared note does not count; a rest day of notes needs none).
+ * Returns the distinct rule keys that are currently violated.
  */
 export const getStructureErrors = (weeks?: ProgramWeek[]): StructureErrorKey[] => {
   const list = weeks ?? [];
   const errors: StructureErrorKey[] = [];
 
-  const everyWeekHasExercises = list.length > 0 && list.every((week) => week.days.some(isDayFilled));
+  const everyWeekHasExercises = list.length > 0 && list.every((week) => week.days.some(isTrainingDay));
   if (!everyWeekHasExercises) errors.push('weekWithoutExercises');
 
-  const everyFilledDayHasSharedBlock = list
+  const everyTrainingDayHasSharedBlock = list
     .flatMap((week) => week.days)
-    .filter(isDayFilled)
-    .every((day) => day.blocks.some((block) => block.clientUserIds.length === 0));
-  if (!everyFilledDayHasSharedBlock) errors.push('dayWithoutSharedBlock');
+    .filter(isTrainingDay)
+    .every(hasSharedExerciseBlock);
+  if (!everyTrainingDayHasSharedBlock) errors.push('dayWithoutSharedBlock');
 
   return errors;
+};
+
+/** The structure rule a publish refused by the backend points at, or null for any other failure. */
+export const getPublishStructureError = (errorKey: ProgramBlockErrorKey): StructureErrorKey | null => {
+  if (errorKey === 'noSharedBlock') return 'dayWithoutSharedBlock';
+  if (errorKey === 'weekWithoutTrainingDay') return 'weekWithoutExercises';
+  return null;
 };

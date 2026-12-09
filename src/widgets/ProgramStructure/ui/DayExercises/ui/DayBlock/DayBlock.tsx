@@ -1,18 +1,19 @@
 'use client';
 
 import { useTranslations } from '@/i18n';
-import { ProgramBlockType } from '@/src/entities/program';
+import { isNoteBlock, ProgramBlockType } from '@/src/entities/program';
 import { SortableItem } from '@/src/shared/ui';
 import { cn } from '@/src/shared/lib/styles';
 
 import { EXERCISE_ROW_LAYOUT } from '../../DayExercises.constants';
 import { BLOCK_DND_PREFIX } from '../../lib';
 import { GroupBlockCard } from '../GroupBlockCard';
+import { NoteBlockCard } from '../NoteBlockCard';
 import { RowDragHandle } from '../RowDragHandle';
 import { SingleBlockRow } from '../SingleBlockRow';
 import type { DayBlockProps } from './DayBlock.types';
 
-/** Renders one day block as either a flat single row or a grouped block card. */
+/** Renders one day block as a trainer's note, a flat single row or a grouped block card. */
 export const DayBlock = (props: DayBlockProps) => {
   const {
     programId,
@@ -34,12 +35,34 @@ export const DayBlock = (props: DayBlockProps) => {
     onDeleteBlock,
     onMoveBlockToDay,
     onCopyBlock,
+    onEditNote,
+    onDeleteNote,
+    onMoveNoteToDay,
     isLastSharedBlock,
     visibilityOpen,
     onOpenVisibility,
     onVisibilityOpenChange,
   } = props;
   const t = useTranslations('ProgramWizard');
+
+  if (isNoteBlock(block)) {
+    return (
+      <NoteBlockCard
+        programId={programId}
+        weekId={weekId}
+        block={block}
+        canEdit={canEdit}
+        dayMoveTargets={dayMoveTargets}
+        onEditNote={onEditNote}
+        onDeleteNote={onDeleteNote}
+        onMoveNoteToDay={onMoveNoteToDay}
+        onCopyBlock={onCopyBlock}
+        visibilityOpen={visibilityOpen}
+        onOpenVisibility={onOpenVisibility}
+        onVisibilityOpenChange={onVisibilityOpenChange}
+      />
+    );
+  }
 
   if (block.blockType !== ProgramBlockType.Single) {
     return (

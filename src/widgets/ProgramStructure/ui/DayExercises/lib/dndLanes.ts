@@ -1,15 +1,18 @@
 // Import the enum value from the direct module (not the entities barrel) so Jest
 // never pulls the next-intl ESM graph in when unit-testing the drag logic.
+import { isNoteBlock } from '@/src/entities/program/model/note';
 import { ProgramBlockType, type ProgramDayBlock } from '@/src/entities/program/model/structure';
 
 export const BLOCK_DND_PREFIX = 'B:';
 export const EXERCISE_DND_PREFIX = 'E:';
 export const CONTAINER_DND_PREFIX = 'C:';
 
-/** Ordered exercise ids per group block. Singles live on the block plane and are excluded. */
+/** Ordered exercise ids per group block. Singles and notes live on the block plane and are excluded. */
 export type GroupLanes = Record<string, string[]>;
 
-export const isGroupBlock = (block: ProgramDayBlock) => block.blockType !== ProgramBlockType.Single;
+export const isSingleBlock = (block: ProgramDayBlock) => block.blockType === ProgramBlockType.Single;
+/** A group takes exercises; a single holds exactly one and a note none, so neither is a drop target. */
+export const isGroupBlock = (block: ProgramDayBlock) => !isSingleBlock(block) && !isNoteBlock(block);
 export const findBlock = (blocks: ProgramDayBlock[], id: string) => blocks.find((block) => block.id === id);
 export const findBlockByExercise = (blocks: ProgramDayBlock[], exerciseId: string) =>
   blocks.find((block) => block.exercises.some((exercise) => exercise.id === exerciseId));

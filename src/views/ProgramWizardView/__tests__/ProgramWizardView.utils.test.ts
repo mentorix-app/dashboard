@@ -1,12 +1,18 @@
 import { Difficulty } from '@/src/shared/types';
 
 import { ProgramCategory, ProgramStatus, type Program } from '@/src/entities/program/model/types';
-import { ProgramBlockType, type ProgramDay, type ProgramWeek } from '@/src/entities/program/model/structure';
+import {
+  ProgramBlockType,
+  type ProgramDay,
+  type ProgramDayBlock,
+  type ProgramWeek,
+} from '@/src/entities/program/model/structure';
 import { EMPTY_BLOCK_SETTINGS } from '@/src/entities/program/model/blockSettings';
 
 import {
   getCompletionPercent,
   getMissingRequiredFields,
+  getPublishStructureError,
   getStructureErrors,
   getStructureUnits,
 } from '../ProgramWizardView.utils';
@@ -74,6 +80,22 @@ const buildWeek = (days: ProgramDay[]): ProgramWeek => ({
   sortOrder: 1,
   days,
   createdAt: '2024-01-01T00:00:00Z',
+});
+
+const buildNote = (clientUserIds: string[] = []): ProgramDayBlock => ({
+  id: 'note-1',
+  blockType: ProgramBlockType.Note,
+  instruction: 'Walk 40 minutes',
+  sortOrder: 2,
+  clientUserIds,
+  ...EMPTY_BLOCK_SETTINGS,
+  exercises: [],
+  createdAt: '2024-01-01T00:00:00Z',
+});
+
+const withNote = (day: ProgramDay, clientUserIds: string[] = []): ProgramDay => ({
+  ...day,
+  blocks: [...day.blocks, buildNote(clientUserIds)],
 });
 
 describe('ProgramWizardView utils', () => {
@@ -145,6 +167,28 @@ describe('ProgramWizardView utils', () => {
 
     it('does not require a shared block on an empty day', () => {
       expect(getStructureErrors([buildWeek([buildDay(true), buildDay(false)])])).toEqual([]);
+    });
+
+    it('does not count a shared note as the shared block of a training day', () => {
+      expect(getStructureErrors([buildWeek([withNote(buildDay(true, ['client-1']))])])).toEqual([
+        'dayWithoutSharedBlock',
+      ]);
+    });
+
+    it('needs no shared block on a rest day made of notes, restricted ones included', () => {
+      expect(getStructureErrors([buildWeek([buildDay(true), withNote(buildDay(false), ['client-1'])])])).toEqual([]);
+    });
+
+    it('does not count a day of notes as the training day a week needs', () => {
+      expect(getStructureErrors([buildWeek([withNote(buildDay(false))])])).toEqual(['weekWithoutExercises']);
+    });
+  });
+
+  describe('getPublishStructureError', () => {
+    it('points a backend publish refusal at the matching structure rule', () => {
+      expect(getPublishStructureError('noSharedBlock')).toBe('dayWithoutSharedBlock');
+      expect(getPublishStructureError('weekWithoutTrainingDay')).toBe('weekWithoutExercises');
+      expect(getPublishStructureError('unknown')).toBeNull();
     });
   });
 });

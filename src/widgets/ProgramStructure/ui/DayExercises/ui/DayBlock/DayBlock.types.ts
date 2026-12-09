@@ -10,7 +10,7 @@ export type DayBlockProps = {
   getExerciseLabel: (exercise: ProgramDayExercise) => string;
   /** Single blocks currently selected for a merge. */
   selectedBlockIds: Set<string>;
-  /** Group blocks in the day an exercise can be moved into. */
+  /** Group blocks in the day an exercise can be moved into (never a note). */
   exerciseMoveTargets: BlockMoveTarget[];
   /** Other days a block can be moved to. */
   dayMoveTargets: MoveTargetDay[];
@@ -25,6 +25,10 @@ export type DayBlockProps = {
   onDeleteBlock: (blockId: string) => void;
   onMoveBlockToDay: (blockId: string, targetDayId: string) => void;
   onCopyBlock: (blockId: string) => void;
+  /** Opens the note dialog with this note's text. */
+  onEditNote: (blockId: string) => void;
+  onDeleteNote: (blockId: string) => void;
+  onMoveNoteToDay: (blockId: string, targetDayId: string) => void;
   isLastSharedBlock: boolean;
   visibilityOpen: boolean;
   onOpenVisibility: () => void;

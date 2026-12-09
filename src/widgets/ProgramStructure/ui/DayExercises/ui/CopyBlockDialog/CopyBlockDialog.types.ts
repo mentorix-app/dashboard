@@ -1,4 +1,4 @@
-import type { ProgramDayBlock, ProgramDayExercise } from '@/src/entities/program';
+import type { ProgramDayBlock, ProgramDayExercise, ProgramDayKind } from '@/src/entities/program';
 
 export type CopyBlockDialogProps = {
   programId: string;
@@ -24,7 +24,9 @@ export type CopyTargetDay = {
   id: string;
   dayNumber: number;
   blockCount: number;
-  /** Whether the day already holds a block visible to every client. */
+  /** Training day, or a rest day (empty or notes only) that may hold a note. */
+  kind: ProgramDayKind;
+  /** Whether the day already holds a block with exercises visible to every client. */
   hasSharedBlock: boolean;
   isSource: boolean;
 };

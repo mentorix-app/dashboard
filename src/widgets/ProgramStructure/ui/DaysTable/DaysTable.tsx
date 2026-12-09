@@ -21,6 +21,7 @@ export const DaysTable = (props: DaysTableProps) => {
     canEdit,
     canAddDay,
     isBusy,
+    getDayLabels,
     onSelectDay,
     onRequestDeleteDay,
     onAddDay,
@@ -36,7 +37,7 @@ export const DaysTable = (props: DaysTableProps) => {
               key={day.id}
               id={day.id}
               label={t('structure.dayLabel', { number: day.dayNumber })}
-              selectLabel={t('structure.selectDay', { number: day.dayNumber })}
+              {...getDayLabels(day)}
               deleteLabel={t('structure.deleteDay', { number: day.dayNumber })}
               reorderLabel={t('structure.reorderDay', { number: day.dayNumber })}
               isSelected={day.id === selectedDayId}

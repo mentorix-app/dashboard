@@ -19,11 +19,24 @@ type UseDayBlockActionsParams = {
   dayId: string;
 };
 
+/** A note goes through the same block endpoints; only its toasts say "note". */
+type BlockKind = 'block' | 'note';
+
+const DELETE_TOAST_KEY = {
+  block: { success: 'structure.blocks.toast.blockDeleted', error: 'structure.blocks.toast.blockDeleteError' },
+  note: { success: 'structure.notes.toast.noteDeleted', error: 'structure.notes.toast.noteDeleteError' },
+} as const satisfies Record<BlockKind, { success: string; error: string }>;
+
+const MOVE_TOAST_KEY = {
+  block: { success: 'structure.blocks.toast.blockMoved', error: 'structure.blocks.toast.blockMoveError' },
+  note: { success: 'structure.notes.toast.noteMoved', error: 'structure.notes.toast.noteMoveError' },
+} as const satisfies Record<BlockKind, { success: string; error: string }>;
+
 /**
  * Block-level mutations for the selected day: grouping singles, ungrouping/
- * deleting groups, reordering (blocks and grouped exercises), moving a whole
- * block to another day of the week and copying it to any day of the program.
- * Every response rewrites the program. Editing a group lives in its dialog.
+ * deleting groups and notes, reordering (blocks and grouped exercises), moving
+ * a whole block to another day of the week and copying it to any day of the
+ * program. Every response rewrites the program. Editing a group lives in its dialog.
  */
 export const useDayBlockActions = ({ programId, weekId, dayId }: UseDayBlockActionsParams) => {
   const t = useTranslations('ProgramWizard');
@@ -58,12 +71,12 @@ export const useDayBlockActions = ({ programId, weekId, dayId }: UseDayBlockActi
     );
   };
 
-  const handleDeleteBlock = (blockId: string) => {
+  const handleDeleteBlock = (blockId: string, kind: BlockKind = 'block') => {
     remove.mutate(
       { programId, weekId, blockId },
       {
-        onSuccess: () => showSuccessToast(t('structure.blocks.toast.blockDeleted')),
-        onError: () => showErrorToast(t('structure.blocks.toast.blockDeleteError')),
+        onSuccess: () => showSuccessToast(t(DELETE_TOAST_KEY[kind].success)),
+        onError: () => showErrorToast(t(DELETE_TOAST_KEY[kind].error)),
       }
     );
   };
@@ -88,12 +101,12 @@ export const useDayBlockActions = ({ programId, weekId, dayId }: UseDayBlockActi
     );
   };
 
-  const handleMoveBlockToDay = (blockId: string, targetDayId: string) => {
+  const handleMoveBlockToDay = (blockId: string, targetDayId: string, kind: BlockKind = 'block') => {
     moveBlock.mutate(
       { programId, weekId, blockId, targetDayId },
       {
-        onSuccess: () => showSuccessToast(t('structure.blocks.toast.blockMoved')),
-        onError: () => showErrorToast(t('structure.blocks.toast.blockMoveError')),
+        onSuccess: () => showSuccessToast(t(MOVE_TOAST_KEY[kind].success)),
+        onError: () => showErrorToast(t(MOVE_TOAST_KEY[kind].error)),
       }
     );
   };

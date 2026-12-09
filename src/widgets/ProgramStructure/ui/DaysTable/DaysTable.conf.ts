@@ -3,9 +3,11 @@
 import { useState } from 'react';
 
 import { useTranslations } from '@/i18n';
+import { getDayKind, type ProgramDay } from '@/src/entities/program';
 import { confirm } from '@/src/shared/ui';
 
 import { useDaysActions } from '../../hooks/useDaysActions';
+import { DAY_KIND_LABEL_KEY, DAY_SELECT_LABEL_KEY } from '../../ProgramStructure.constants';
 import type { DaysTableProps } from './DaysTable.types';
 
 /**
@@ -39,6 +41,16 @@ export const useDaysTableConfig = ({ programId, canEdit, week }: DaysTableProps)
     });
   };
 
+  // A day without exercises is a rest day for athletes; the tab says so, with 📝 when it holds a note.
+  const getDayLabels = (day: ProgramDay) => {
+    const kind = getDayKind(day);
+    const captionKey = DAY_KIND_LABEL_KEY[kind];
+    return {
+      caption: captionKey ? t(captionKey) : null,
+      selectLabel: t(DAY_SELECT_LABEL_KEY[kind], { number: day.dayNumber }),
+    };
+  };
+
   return {
     t,
     programId,
@@ -50,6 +62,7 @@ export const useDaysTableConfig = ({ programId, canEdit, week }: DaysTableProps)
     canEdit,
     canAddDay,
     isBusy: isMutating,
+    getDayLabels,
     onSelectDay: setSelectedDayId,
     onRequestDeleteDay: handleRequestDeleteDay,
     onAddDay: handleAddDay,

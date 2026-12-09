@@ -82,8 +82,8 @@
   "incompleteDescription": "Please fill in the required fields: {fields}.",
   "structureIncompleteTitle": "Finish the program structure before publishing",
   "structureErrors": {
-    "weekWithoutExercises": "Each week must have at least one day with exercises.",
-    "dayWithoutSharedBlock": "Every non-empty day must have at least one Shared block."
+    "weekWithoutExercises": "Each week must have at least one training day, a day with exercises. A day with only notes is a rest day.",
+    "dayWithoutSharedBlock": "Every training day must have at least one Shared block with exercises. A shared note does not count."
   },
   "fields": {
     "name": "Name (EN)",
@@ -128,7 +128,13 @@
     "emptyMain": "Select a week to edit its days and exercises.",
     "addDay": "Add day",
     "dayLabel": "Day {number}",
+    "dayKind": {
+      "rest": "Rest",
+      "restWithNote": "Rest · 📝"
+    },
     "selectDay": "Open day {number}",
+    "selectRestDay": "Open day {number}, a rest day",
+    "selectRestDayWithNote": "Open day {number}, a rest day with a note",
     "deleteDay": "Delete day {number}",
     "reorderDay": "Reorder day {number}",
     "maxDaysReached": "You can add up to {max} days.",
@@ -160,7 +166,7 @@
     "exercises": {
       "heading": "Exercises",
       "addExercise": "Add exercise",
-      "empty": "No exercises yet. Add exercises to build this day.",
+      "empty": "Nothing here yet. Add exercises or a note. Without exercises the day is a rest day.",
       "dropHere": "Drop an exercise here",
       "reorderExercise": "Reorder exercise",
       "deleteExercise": "Delete",
@@ -215,6 +221,7 @@
         "conditioning": "Conditioning",
         "gymnastics": "Gymnastics",
         "weightlifting": "Weightlifting",
+        "note": "Note",
         "unknown": "Block"
       },
       "typeGroups": {
@@ -304,13 +311,12 @@
         "currentWeek": "current",
         "dayLabel": "Day",
         "currentDay": "Current day",
-        "restDay": "Rest",
         "blockCount": "{count, plural, one {# block} other {# blocks}}",
         "exerciseCount": "{count, plural, one {# exercise} other {# exercises}}",
         "moreExercises": "and {count} more",
         "noExercises": "No exercises in this block yet.",
         "restrictedInfo": "{count, plural, one {The copy is visible to the same client as the original.} other {The copy is visible to the same # clients as the original.}}",
-        "noSharedBlockWarning": "This day has no block visible to every client. The program can't be published until you add one.",
+        "noSharedBlockWarning": "This day has no Shared block with exercises; a shared note does not count. The program can't be published until you add one.",
         "submit": "Copy",
         "cancel": "Cancel"
       },
@@ -339,7 +345,7 @@
         "restricted": "Restricted",
         "restrictedDescription": "Only selected clients assigned to this program can see this block.",
         "guidance": "Choose who can see this block. Client selections replace the current visibility list.",
-        "lastShared": "This is the day's only Shared block. Add another Shared block before restricting it.",
+        "lastShared": "This is the day's only Shared block with exercises. Add another Shared block with exercises before restricting it; a shared note does not count.",
         "checkingAssignments": "Checking which clients are assigned to this program…",
         "assignmentsLoadError": "Client assignments could not be loaded. Try again before restricting this block.",
         "noAssignedClients": "No active clients are assigned to this program. Assign a client before restricting this block.",
@@ -360,7 +366,7 @@
           "clientRequired": "Select at least one client for Restricted visibility.",
           "assignmentsUnavailable": "Assigned clients could not be verified. Please try again.",
           "clientNotAssigned": "One or more selected clients are no longer assigned to this program.",
-          "noSharedBlock": "Every non-empty day must keep at least one Shared block.",
+          "noSharedBlock": "Every training day must keep at least one Shared block with exercises. A shared note does not count.",
           "clientListRequired": "Select at least one client for Restricted visibility.",
           "visibilityMismatch": "These blocks have different client visibility and cannot be grouped.",
           "forbidden": "You do not have permission to change this block.",
@@ -389,6 +395,59 @@
         "blockCopiedSameDay": "Block copied to the end of this day.",
         "blockCopyError": "Could not copy the block. Please try again.",
         "blockCopyNotFound": "The block or day is no longer available. Refresh and try again."
+      }
+    },
+    "notes": {
+      "add": "Add note",
+      "label": "Note",
+      "publishHint": "Athletes see the note after you publish and sync the program.",
+      "restDayHint": "Notes only, so this is a rest day: athletes don't mark it, and it counts neither in progress nor in Week results.",
+      "actions": "Note actions",
+      "reorder": "Reorder note",
+      "edit": "Edit",
+      "visibility": "Visibility",
+      "copy": "Copy to day…",
+      "moveToDay": "Move to another day",
+      "delete": "Delete",
+      "visibilityTitle": "Note visibility",
+      "deleteConfirmTitle": "Delete this note?",
+      "deleteConfirmDescription": "This removes the note from this day. This action can't be undone.",
+      "deleteConfirm": "Delete note",
+      "deleteCancel": "Cancel",
+      "dialog": {
+        "createTitle": "New note",
+        "editTitle": "Edit note",
+        "description": "Text for your athletes: a cue for the workout or what to do on a rest day. No exercises, up to {max} characters.",
+        "textLabel": "Note text",
+        "placeholder": "For example: “No failure today — leave 1–2 reps in reserve”",
+        "counter": "{count} / {max}",
+        "create": "Add",
+        "save": "Save",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "required": "Enter the note text.",
+        "tooLong": "Use at most {max} characters. Shorten the text.",
+        "invisible": "Add visible text; spaces and invisible characters alone are not enough.",
+        "forbiddenCharacters": "The text has invisible control characters (such as a soft hyphen). Remove them or type the text again."
+      },
+      "copyDialog": {
+        "title": "Copy note",
+        "description": "The copy of the note is added to the end of the chosen day. The original stays where it is."
+      },
+      "toast": {
+        "noteAdded": "Note added.",
+        "noteUpdated": "Note saved.",
+        "noteDeleted": "Note deleted.",
+        "noteMoved": "Note moved.",
+        "noteCopied": "Note copied to week {week}, day {day}.",
+        "noteCopiedSameDay": "Note copied to the end of this day.",
+        "noteAddError": "Could not add the note. Please try again.",
+        "noteUpdateError": "Could not save the note. Please try again.",
+        "noteInvalid": "The server did not accept the note text: it needs 1 to {max} characters without control characters.",
+        "noteNotFound": "The note or day is no longer available. Refresh and try again.",
+        "noteDeleteError": "Could not delete the note. Please try again.",
+        "noteMoveError": "Could not move the note. Please try again."
       }
     }
   },

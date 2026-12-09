@@ -18,6 +18,7 @@ const BLOCK_TYPE_CLASS: Record<ProgramBlockType, string> = {
   [ProgramBlockType.Conditioning]: 'bg-lime-100 text-lime-700 dark:bg-lime-950 dark:text-lime-300',
   [ProgramBlockType.Gymnastics]: 'bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300',
   [ProgramBlockType.Weightlifting]: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
+  [ProgramBlockType.Note]: 'bg-muted text-muted-foreground',
 };
 
 const UNKNOWN_TYPE_CLASS = 'bg-muted text-muted-foreground';

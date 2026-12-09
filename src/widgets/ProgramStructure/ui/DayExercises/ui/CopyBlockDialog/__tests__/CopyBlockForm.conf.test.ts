@@ -27,7 +27,19 @@ const buildBlock = (id: string, clientUserIds: string[] = []): ProgramDayBlock =
   instruction: '',
   sortOrder: 1,
   clientUserIds,
-  exercises: [],
+  exercises: [
+    {
+      id: `${id}-item`,
+      exerciseId: 'exercise-1',
+      exerciseName: 'Burpee',
+      exerciseNameRu: 'Берпи',
+      sortOrder: 1,
+      sets: null,
+      reps: '10',
+      instruction: '',
+      createdAt: '2026-10-25T00:00:00Z',
+    },
+  ],
   createdAt: '2026-10-25T00:00:00Z',
   ...EMPTY_BLOCK_SETTINGS,
 });
@@ -54,7 +66,7 @@ const weeks = [
   buildWeek('w2', 2, [buildDay('d2', 1, []), buildDay('d3', 3, [buildBlock('other')])]),
 ];
 
-const setup = (onCopy = jest.fn().mockResolvedValue(true)) => {
+const setup = (onCopy = jest.fn().mockResolvedValue(true), block: ProgramDayBlock = source) => {
   const onPendingChange = jest.fn();
   const onClose = jest.fn();
   const view = renderHook(() =>
@@ -62,7 +74,7 @@ const setup = (onCopy = jest.fn().mockResolvedValue(true)) => {
       programId: 'program-1',
       sourceWeekId: 'w1',
       sourceDayId: 'd1',
-      block: source,
+      block,
       getExerciseLabel: (exercise) => exercise.exerciseName,
       onCopy,
       onPendingChange,
@@ -148,5 +160,19 @@ describe('useCopyBlockFormConfig', () => {
     });
 
     expect(onCopy).not.toHaveBeenCalled();
+  });
+
+  it('copies a restricted note without the shared-block warning and with a note message', async () => {
+    const note = { ...buildBlock('note', ['client-1']), blockType: ProgramBlockType.Note, exercises: [] };
+    const { result, onCopy } = setup(undefined, note);
+
+    act(() => result.current.handleWeekChange('w2'));
+    act(() => result.current.handleDaySelect('d2'));
+    expect(result.current.showSharedBlockWarning).toBe(false);
+
+    await act(async () => {
+      await result.current.handleSubmit();
+    });
+    expect(onCopy).toHaveBeenCalledWith('note', 'd2', 'structure.notes.toast.noteCopied:{"week":2,"day":1}');
   });
 });

@@ -1,6 +1,6 @@
 import { arrayMove } from '@dnd-kit/sortable';
 
-import { ProgramBlockType, type ProgramDayBlock } from '@/src/entities/program/model/structure';
+import type { ProgramDayBlock } from '@/src/entities/program/model/structure';
 
 import {
   BLOCK_DND_PREFIX,
@@ -12,6 +12,7 @@ import {
   groupTargetId,
   insertExerciseAt,
   isGroupBlock,
+  isSingleBlock,
 } from './dndLanes';
 
 export type DragEndAction =
@@ -40,7 +41,8 @@ const resolveBlockDragEnd = (blocks: ProgramDayBlock[], activeId: string, overId
   }
 
   // A single dropped onto a group hands its lone exercise over at the hovered slot.
-  if (active.blockType !== ProgramBlockType.Single) return { type: 'none' };
+  // A group or a note only reorders; nothing can be dropped into a note.
+  if (!isSingleBlock(active)) return { type: 'none' };
   const exercise = active.exercises[0];
   const targetBlockId = groupTargetId(blocks, overId);
   const target = targetBlockId ? findBlock(blocks, targetBlockId) : null;
@@ -93,10 +95,11 @@ const resolveExerciseDragEnd = (blocks: ProgramDayBlock[], activeId: string, ove
 };
 
 /**
- * Pure resolution of a completed drag into a single mutation intent. Blocks
- * reorder among themselves; a single may hand its exercise to a group at a chosen
- * slot; grouped exercises reorder within their group, move to another group at a
- * chosen slot, or extract onto the block plane as a new single block.
+ * Pure resolution of a completed drag into a single mutation intent. Blocks and
+ * notes reorder among themselves; a single may hand its exercise to a group at a
+ * chosen slot; grouped exercises reorder within their group, move to another
+ * group at a chosen slot, or extract onto the block plane as a new single block.
+ * A note never takes an exercise.
  */
 export const resolveDragEnd = (blocks: ProgramDayBlock[], activeId: string, overId: string | null): DragEndAction => {
   if (!overId || activeId === overId) return { type: 'none' };

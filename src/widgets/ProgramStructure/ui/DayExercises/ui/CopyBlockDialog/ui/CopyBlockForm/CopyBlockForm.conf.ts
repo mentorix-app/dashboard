@@ -4,8 +4,9 @@ import { useState } from 'react';
 
 import { useTranslations } from '@/i18n';
 import { useProgram } from '@/src/entities/program';
+import { isNoteBlock } from '@/src/entities/program/model/note';
 
-import type { CopyBlockFormProps } from '../../CopyBlockDialog.types';
+import type { CopyBlockFormProps, CopyTargetDay, CopyTargetWeek } from '../../CopyBlockDialog.types';
 import { buildCopyTargets, needsSharedBlockWarning } from '../../CopyBlockDialog.utils';
 
 /**
@@ -43,11 +44,19 @@ export const useCopyBlockFormConfig = ({
     onPendingChange(pending);
   };
 
+  const getSuccessMessage = (week: CopyTargetWeek, day: CopyTargetDay) => {
+    const place = { week: week.weekNumber, day: day.dayNumber };
+    if (isNoteBlock(block)) {
+      return day.isSource ? t('structure.notes.toast.noteCopiedSameDay') : t('structure.notes.toast.noteCopied', place);
+    }
+    return day.isSource
+      ? t('structure.blocks.toast.blockCopiedSameDay')
+      : t('structure.blocks.toast.blockCopied', place);
+  };
+
   const handleSubmit = async () => {
     if (!selectedWeek || !selectedDay || isPending) return;
-    const successMessage = selectedDay.isSource
-      ? t('structure.blocks.toast.blockCopiedSameDay')
-      : t('structure.blocks.toast.blockCopied', { week: selectedWeek.weekNumber, day: selectedDay.dayNumber });
+    const successMessage = getSuccessMessage(selectedWeek, selectedDay);
 
     updatePending(true);
     const copied = await onCopy(block.id, selectedDay.id, successMessage);

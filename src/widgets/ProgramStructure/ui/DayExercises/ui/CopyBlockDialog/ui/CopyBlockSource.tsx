@@ -3,6 +3,7 @@
 import { useTranslations } from '@/i18n';
 import {
   BlockTypeBadge,
+  isNoteBlock,
   ProgramBlockType,
   type ProgramDayBlock,
   type ProgramDayExercise,
@@ -18,9 +19,24 @@ type CopyBlockSourceProps = {
   getExerciseLabel: (exercise: ProgramDayExercise) => string;
 };
 
-/** Read-only preview of the block being copied: type, settings and its exercises. */
+/** Read-only preview of what is being copied: a note's text, or a block's type, settings and exercises. */
 export const CopyBlockSource = ({ block, getExerciseLabel }: CopyBlockSourceProps) => {
   const t = useTranslations('ProgramWizard');
+
+  if (isNoteBlock(block)) {
+    return (
+      <div className="bg-muted/40 dark:bg-muted/20 grid gap-2 rounded-lg border p-3">
+        <Typography as="span" variant="label-sm" className="flex items-center gap-1.5">
+          <span aria-hidden="true">📝</span>
+          {t('structure.notes.label')}
+        </Typography>
+        <Typography variant="p-sm" className="line-clamp-3 break-words whitespace-pre-wrap">
+          {block.instruction}
+        </Typography>
+      </div>
+    );
+  }
+
   const names = block.exercises.map(getExerciseLabel);
   const { shown, hiddenCount } = summarizeNames(names);
   const isSingle = block.blockType === ProgramBlockType.Single;

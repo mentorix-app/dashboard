@@ -12,13 +12,32 @@ import {
 } from '../lib/exerciseInput';
 import { getLastSharedBlockId, haveMatchingBlockVisibility } from '../lib/blockVisibility';
 
-const buildBlock = (id: string, clientUserIds: string[]): ProgramDayBlock => ({
+const buildBlock = (
+  id: string,
+  clientUserIds: string[],
+  blockType: ProgramBlockType = ProgramBlockType.Single
+): ProgramDayBlock => ({
   id,
-  blockType: ProgramBlockType.Single,
-  instruction: '',
+  blockType,
+  instruction: blockType === ProgramBlockType.Note ? 'Easy pace today' : '',
   sortOrder: 1,
   clientUserIds,
-  exercises: [],
+  exercises:
+    blockType === ProgramBlockType.Note
+      ? []
+      : [
+          {
+            id: `${id}-item`,
+            exerciseId: 'exercise-1',
+            exerciseName: 'Squat',
+            exerciseNameRu: 'Присед',
+            sortOrder: 1,
+            sets: '5',
+            reps: '5',
+            instruction: '',
+            createdAt: '2024-01-01T00:00:00Z',
+          },
+        ],
   createdAt: '2024-01-01T00:00:00Z',
   ...EMPTY_BLOCK_SETTINGS,
 });
@@ -129,6 +148,13 @@ describe('DayExercises utils', () => {
       expect(getLastSharedBlockId([buildBlock('shared', []), buildBlock('restricted', ['client-1'])])).toBe('shared');
       expect(getLastSharedBlockId([buildBlock('shared-1', []), buildBlock('shared-2', [])])).toBeNull();
       expect(getLastSharedBlockId([buildBlock('restricted', ['client-1'])])).toBeNull();
+    });
+
+    it('ignores notes: a shared note does not free the last shared block and is never the last one', () => {
+      const sharedNote = buildBlock('note', [], ProgramBlockType.Note);
+      expect(getLastSharedBlockId([sharedNote, buildBlock('exercise', [])])).toBe('exercise');
+      expect(getLastSharedBlockId([sharedNote, buildBlock('restricted', ['client-1'])])).toBeNull();
+      expect(getLastSharedBlockId([sharedNote])).toBeNull();
     });
 
     it('matches visibility regardless of client order and rejects different client lists', () => {

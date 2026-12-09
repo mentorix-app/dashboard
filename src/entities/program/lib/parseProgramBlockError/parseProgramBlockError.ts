@@ -2,6 +2,8 @@ import { HttpError } from '@/src/shared/api';
 
 export type ProgramBlockErrorKey =
   | 'noSharedBlock'
+  | 'weekWithoutTrainingDay'
+  | 'invalidNote'
   | 'clientNotAssigned'
   | 'clientListRequired'
   | 'visibilityMismatch'
@@ -21,6 +23,9 @@ export const parseProgramBlockError = (error: unknown): ProgramBlockErrorKey => 
   ) {
     return 'noSharedBlock';
   }
+  if (/week \d+ must have at least one day with exercises/.test(error.message)) return 'weekWithoutTrainingDay';
+  // Text rules of a note: empty, too long, invisible only, or with control characters.
+  if (/note instruction|instruction is required for note/.test(error.message)) return 'invalidNote';
   if (error.message.startsWith('client is not assigned to this program:')) return 'clientNotAssigned';
   if (error.message === 'client_user_ids is required') return 'clientListRequired';
   if (error.message === 'blocks to merge must have the same client list') return 'visibilityMismatch';
